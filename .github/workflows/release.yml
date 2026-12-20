@@ -27,8 +27,14 @@ jobs:
             libxrandr-dev \
             libxinerama-dev \
             libxi-dev \
-            libasound2-dev \
-            libraylib-dev
+            libasound2-dev
+
+      - name: Build raylib
+        run: |
+          git clone --depth 1 --branch 5.0 https://github.com/raysan5/raylib.git
+          cd raylib/src
+          make PLATFORM=PLATFORM_DESKTOP
+          sudo make install
 
       - name: Build
         run: |
@@ -61,14 +67,13 @@ jobs:
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-raylib
-            mingw-w64-x86_64-glew
-            mingw-w64-x86_64-mesa
-            mingw-w64-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-raylib
+            mingw-w64-ucrt-x86_64-glew
+            mingw-w64-ucrt-x86_64-pkg-config
             make
 
       - name: Build
@@ -82,8 +87,8 @@ jobs:
 
       - name: Copy DLLs
         run: |
-          cp /mingw64/bin/raylib.dll .
-          cp /mingw64/bin/glew32.dll .
+          cp /ucrt64/bin/raylib.dll .
+          cp /ucrt64/bin/glew32.dll .
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

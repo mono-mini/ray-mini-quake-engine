@@ -45,13 +45,15 @@ int main(int argc, char *argv[])
     SetExitKey(KEY_NULL);
     InitAudioDevice();
     SetWindowMinSize(320, 240);
-    SetTargetFPS(60);
 
     Image menu_cursor_image = LoadImage(std::string(mod + "/cursor_menu.png").c_str());
     Texture2D menu_cursor_image_tex = LoadTextureFromImage(menu_cursor_image);
     UnloadImage(menu_cursor_image);
 
     init(mod, sett);
+
+    if (sett.max_fps != 0)
+        SetTargetFPS(sett.max_fps);
 
     int monitor = GetCurrentMonitor();
     int monW = GetMonitorWidth(monitor);

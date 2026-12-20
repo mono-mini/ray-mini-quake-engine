@@ -1,4 +1,4 @@
-name: 0.1v
+name: Release
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
 
       - name: Build raylib
         run: |
-          git clone --depth 1 --branch 5.0 https://github.com/raysan5/raylib.git
+          git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib.git
           cd raylib/src
           make PLATFORM=PLATFORM_DESKTOP
           sudo make install
@@ -39,6 +39,7 @@ jobs:
       - name: Build
         run: |
           g++ -std=c++20 -O2 -DNDEBUG \
+            -I. \
             -Isrc \
             src/main.cpp src/menu.cpp src/map_loader.cpp src/game.cpp raylib_camera_utils.cpp \
             -lraylib -lGLEW -lGL \
@@ -49,12 +50,6 @@ jobs:
         with:
           name: game-linux
           path: game
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
-        with:
-          files: game
 
   build-windows:
     runs-on: windows-latest
@@ -79,6 +74,7 @@ jobs:
       - name: Build
         run: |
           g++ -std=c++20 -O2 -DNDEBUG \
+            -I. \
             -Isrc \
             src/main.cpp src/menu.cpp src/map_loader.cpp src/game.cpp raylib_camera_utils.cpp \
             -lraylib -lglew32 -lopengl32 -lgdi32 -lwinmm \
@@ -99,11 +95,30 @@ jobs:
             raylib.dll
             glew32.dll
 
+  publish-release:
+    needs:
+      - build-linux
+      - build-windows
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: game-linux
+          path: dist/linux
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: game-windows
+          path: dist/windows
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
         with:
           files: |
-            game.exe
-            raylib.dll
-            glew32.dll
+            dist/linux/game
+            dist/windows/game.exe
+            dist/windows/raylib.dll
+            dist/windows/glew32.dll

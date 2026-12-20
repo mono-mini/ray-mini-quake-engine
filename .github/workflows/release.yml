@@ -43,6 +43,8 @@ jobs:
             -Isrc \
             src/main.cpp src/menu.cpp src/map_loader.cpp src/game.cpp raylib_camera_utils.cpp \
             -lraylib -lGLEW -lGL \
+            -lX11 -lXcursor -lXrandr -lXinerama -lXi \
+            -ldl -lpthread -lm \
             -o game
 
       - name: Upload artifact

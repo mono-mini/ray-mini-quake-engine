@@ -44,7 +44,7 @@ jobs:
             src/main.cpp src/menu.cpp src/map_loader.cpp src/game.cpp raylib_camera_utils.cpp \
             -lraylib -lGLEW -lGL \
             -lX11 -lXcursor -lXrandr -lXinerama -lXi \
-            -ldl -lpthread -lm \
+            -ldl -lpthread -lm -lrt \
             -o game
 
       - name: Upload artifact
@@ -85,7 +85,7 @@ jobs:
 
       - name: Copy DLLs
         run: |
-          cp /ucrt64/bin/raylib.dll .
+          cp /ucrt64/bin/*raylib*.dll .
           cp /ucrt64/bin/glew32.dll .
 
       - name: Upload artifact
@@ -94,7 +94,7 @@ jobs:
           name: game-windows
           path: |
             game.exe
-            raylib.dll
+            *raylib*.dll
             glew32.dll
 
   publish-release:
@@ -122,5 +122,5 @@ jobs:
           files: |
             dist/linux/game
             dist/windows/game.exe
-            dist/windows/raylib.dll
+            dist/windows/*raylib*.dll
             dist/windows/glew32.dll

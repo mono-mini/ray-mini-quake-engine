@@ -52,8 +52,7 @@ int main(int argc, char *argv[])
 
     init(mod, sett);
 
-    if (sett.max_fps != 0)
-        SetTargetFPS(sett.max_fps);
+    SetTargetFPS(sett.max_fps);
 
     int monitor = GetCurrentMonitor();
     int monW = GetMonitorWidth(monitor);
